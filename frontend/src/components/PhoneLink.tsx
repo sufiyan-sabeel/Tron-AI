@@ -74,7 +74,7 @@ export function PhoneLinkSettings(p: {
               ? `Linked to ${link.address.replace('https://', '')}. Same brain, tools and chat as your PC.`
               : paired
                 ? 'Your PC isn’t answering, so TRON AI runs on this phone until it does.'
-                : 'On your PC, open Ultron, then Settings, Phone, Pair my phone. Scan the code it shows.'}
+                : 'On your PC, open TRON AI, then Settings, Phone, Pair my phone. Scan the code it shows.'}
           </p>
           <button className="jv-reset jv-go" onClick={p.onScan}>
             <ScanLine size={18} aria-hidden /> {paired ? 'Scan a new code' : 'Scan the QR code'}
@@ -163,7 +163,7 @@ export function PhoneScan({ onLink, onExit }: { onLink: (l: { address: string; k
           await new Promise((r) => setTimeout(r, 250));
         }
       } catch (e) {
-        if (!dead) setNote((e as Error).name === 'NotAllowedError' ? 'Ultron needs the camera. Allow it in Android Settings, Apps, Ultron, Permissions.' : 'The scanner didn’t start. Choose “Type it in instead”.');
+        if (!dead) setNote((e as Error).name === 'NotAllowedError' ? 'TRON AI needs the camera. Allow it in Android Settings, Apps, TRON AI, Permissions.' : 'The scanner didn’t start. Choose “Type it in instead”.');
       }
     })();
     return () => {

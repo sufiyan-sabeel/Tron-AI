@@ -212,7 +212,7 @@ export function buildIssueBody(
   return lines.join('\n');
 }
 
-export const ISSUE_NEW_URL = 'https://github.com/codeWithNitish01/OpenUltron/issues/new';
+export const ISSUE_NEW_URL = 'https://github.com/sufiyan-sabeel/Tron-AI/issues/new';
 
 /** GitHub stops accepting a prefilled body well before this (a long URL 414s). */
 export const ISSUE_URL_BUDGET = 6000;
