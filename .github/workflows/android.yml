@@ -67,6 +67,20 @@ jobs:
             echo "No TRON_KEYSTORE_BASE64 secret: the release APKs will be signed with the Android debug key."
           fi
 
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Build the bundled TRON AI web app (standalone mode)
+        run: |
+          npm ci --no-audit --no-fund
+          npm run build:local --workspace web
+          rm -rf android/app/src/main/assets/www
+          mkdir -p android/app/src/main/assets
+          cp -r web/dist-local android/app/src/main/assets/www
+          du -sh android/app/src/main/assets/www
+
       - name: Build release APKs
         working-directory: android
         env:

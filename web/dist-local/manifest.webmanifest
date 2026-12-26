@@ -1,0 +1,14 @@
+{
+  "name": "TRON AI — Intelligence, Unified.",
+  "short_name": "TRON AI",
+  "description": "Your personal AI operating system.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0B0D10",
+  "theme_color": "#0B0D10",
+  "icons": [
+    { "src": "/brand/tron-ai-logo-128.png", "sizes": "128x128", "type": "image/png" },
+    { "src": "/brand/tron-ai-logo-256.png", "sizes": "256x256", "type": "image/png" },
+    { "src": "/brand/tron-ai-icon-1024.png", "sizes": "1024x1024", "type": "image/png", "purpose": "any maskable" }
+  ]
+}

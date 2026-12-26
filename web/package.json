@@ -1,13 +1,14 @@
 {
   "name": "@tron-ai/web",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "private": true,
   "type": "module",
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
     "typecheck": "tsc -b --noEmit",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "build:local": "tsc -b --noEmit && vite build --config vite.local.config.ts"
   },
   "dependencies": {
     "lucide-react": "^0.500.0",

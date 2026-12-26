@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { BrowserRouter, Navigate, Route, Routes, useNavigate } from 'react-router-dom';
+import { BrowserRouter, HashRouter, Navigate, Route, Routes, useNavigate } from 'react-router-dom';
 import { get } from './api';
 import { Layout } from './components/Layout';
 import { ToastProvider } from './components/ui';
@@ -105,11 +105,13 @@ function Shell() {
 }
 
 export default function App() {
+  // Standalone mode runs from a bundled file:// page, where path-based URLs would 404 on reload.
+  const Router = (window as any).__TRON_LOCAL__ ? HashRouter : BrowserRouter;
   return (
     <ToastProvider>
-      <BrowserRouter>
+      <Router>
         <Shell />
-      </BrowserRouter>
+      </Router>
     </ToastProvider>
   );
 }

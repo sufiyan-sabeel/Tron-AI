@@ -1,8 +1,8 @@
 {
   "name": "tron-ai",
   "private": true,
-  "version": "0.2.0",
-  "description": "TRON AI \u2014 Your Personal AI Operating System",
+  "version": "0.3.0",
+  "description": "TRON AI — Your Personal AI Operating System",
   "license": "Apache-2.0",
   "workspaces": [
     "server",

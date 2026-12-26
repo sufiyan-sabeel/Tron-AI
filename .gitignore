@@ -9,3 +9,6 @@ data/
 *.sqlite.tmp
 smoke.mjs
 shot-*.png
+
+# bundled web app copied in at build time (npm run build:local)
+android/app/src/main/assets/www/

@@ -59,7 +59,7 @@ Redirect URI to register with each provider: `${TRON_PUBLIC_URL}/api/connectors/
 
 ## What is in the product
 
-## Android app
+## Android app (standalone — no server)
 
 Release APKs are published on the [Releases](https://github.com/sufiyan-sabeel/Tron-AI/releases) page:
 
@@ -67,11 +67,17 @@ Release APKs are published on the [Releases](https://github.com/sufiyan-sabeel/T
 |---|---|
 | `tron-ai-android-<version>-arm64-v8a.apk` | 64-bit ARM phones |
 | `tron-ai-android-<version>-armeabi-v7a.apk` | 32-bit ARM phones |
-| `tron-ai-android-<version>-universal.apk` | both |
+| `tron-ai-android-<version>-universal.apk` | arm64 + armv7 + x86_64 |
 
-The app has a native home screen (server status + a launcher for every TRON AI screen), a web screen that shows the
-real TRON AI interface from your server, and a setup dialog that checks `/api/health` before connecting.
-See [android/README.md](android/README.md) for install steps, crash fixes, signing and how the APKs are built.
+The Android build is **self-contained**: the full TRON AI interface and a small on-device API run inside the app.
+Add a provider API key on the phone and chat — nothing else is needed. Data lives on the device (localStorage).
+
+- The app bundle is built with `npm run build:local --workspace web` and copied to `android/app/src/main/assets/www`.
+- In the app, `web/src/local/localApi.ts` answers every `/api/*` call from on-device storage and calls the AI
+  provider directly (OpenAI-compatible + Anthropic).
+- Google Drive / Gmail / Calendar / Discord sign-in and some scheduled tasks still need the server version.
+
+See [android/README.md](android/README.md) for install steps, limits and signing.
 
 ## Brand assets
 

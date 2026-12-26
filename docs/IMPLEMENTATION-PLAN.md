@@ -95,3 +95,16 @@ Status legend: ✅ done and exercised · ◐ partial (works, with the stated lim
 | Crash fix: universal APK now carries x86_64; missing WebView shows a message instead of crashing | ✅ |
 | Crash logging to `crash.log` in app storage | ✅ |
 | GitHub Actions builds arm64-v8a, armeabi-v7a and universal release APKs and attaches them to the release | ✅ |
+
+## Update 0.3.0 — standalone Android app (no server)
+
+| Item | Status |
+|---|---|
+| On-device API (`web/src/local/localApi.ts`) — every `/api/*` route answered from localStorage | ✅ |
+| Direct provider calls from the device (OpenAI-compatible streaming + Anthropic Messages) | ✅ |
+| Bundled Pi model catalog (`web/src/local/catalog.json`, 43 providers / 1,762 models) | ✅ |
+| Standalone web build (`npm run build:local`, relative assets, hash routing) | ✅ |
+| Android app loads the bundled interface (`file:///android_asset/www/index.html`), no server URL dialog | ✅ |
+| Knowledge base, memory, projects, agents, skills, plugins, schedule, MCP, GitHub (PAT) on-device | ✅ |
+| Google/Discord OAuth connectors still require the server version | documented |
+| Release v0.3.0 with arm64-v8a, armeabi-v7a, universal APKs | ✅ |

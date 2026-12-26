@@ -18,7 +18,7 @@ import { listProviders, getDefaultModel } from '../providers.js';
 import { memoryStats } from '../services/memory.js';
 import { knowledgeStats } from '../services/knowledge.js';
 
-export const APP_VERSION = '0.2.0';
+export const APP_VERSION = '0.3.0';
 
 export const DEFAULT_SETTINGS = {
   general: { language: 'en-IN', timezone: 'Asia/Kolkata', startPage: '/' },
