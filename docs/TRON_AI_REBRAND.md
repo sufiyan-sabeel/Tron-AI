@@ -51,3 +51,30 @@ upstream attribution; product-name references in the README and `docs/index.md` 
 - Other documents under `docs/` still say "Ultron" in their body text (87 files) — a later pass.
 - Internal identifiers (Python package, Rust crates, env vars, Android application id, data directory) — Phase 4.
 - New APK workflow and builds — Phase 5.
+
+
+## Phase 4 — Android application id
+
+`com.ultron.phone` → `com.tron.ai` (only the Android package identity and the references Android needs):
+
+| File | Change |
+|---|---|
+| `android/src-tauri/gen/android/app/build.gradle.kts` | `namespace`, `applicationId` → `com.tron.ai` |
+| `android/src-tauri/tauri.conf.json` | `identifier` → `com.tron.ai` |
+| `android/src-tauri/src/lib.rs` | `register_android_plugin("com.tron.ai", …)` for the five plugins |
+| `app/src/main/java/com/tron/ai/*.kt`, `app/src/test/java/com/tron/ai/*.kt` | directory moved, `package com.tron.ai`, imports updated |
+
+Deliberately **not** changed: the Keystore alias `com.ultron.phone.vault` in `BrainPlugin.kt` (it is a stored-data
+key, not the package), `buildSrc` plugin package `com.ultron.phone.kotlin` (build tooling, not the app id),
+Python package, Rust crates, env vars, data directories, wake word, Tauri plugin names (`ultronvoice`, …).
+
+Implications of the new application id:
+
+- Android sees `com.tron.ai` as a **new app**: it installs next to an existing `com.ultron.phone` build and cannot
+  update it in place.
+- App data (settings, chats, memory, AI keys in the Keystore vault) belongs to the old package and is **not**
+  carried over — the new app starts empty. The old app keeps its data.
+- Permissions (microphone, camera) and the **accessibility service (Pilot)** must be granted/enabled again for the
+  new package; the service now appears under its new name in Android settings.
+- The PC pairing stays valid on the PC side, but the phone has to be linked again because its app data is fresh.
+- The in-app updater keeps working for future builds of `com.tron.ai` (same signing key required).
