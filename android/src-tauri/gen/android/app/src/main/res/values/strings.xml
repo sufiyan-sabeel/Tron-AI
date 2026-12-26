@@ -1,6 +1,6 @@
 <resources>
-    <string name="app_name">"Ultron"</string>
-    <string name="main_activity_title">"Ultron"</string>
-    <string name="pilot_name">Ultron Pilot</string>
-    <string name="pilot_about">Lets Ultron read the screen, tap and type for you, only while it does something you asked for in Ultron. The words on the screen then go to the AI you chose. It asks before sending, buying or deleting, never types passwords, and stays out of banking apps. Stop it with the STOP button.</string>
+    <string name="app_name">"TRON AI"</string>
+    <string name="main_activity_title">"TRON AI"</string>
+    <string name="pilot_name">TRON AI Pilot</string>
+    <string name="pilot_about">Lets TRON AI read the screen, tap and type for you, only while it does something you asked for in TRON AI. The words on the screen then go to the AI you chose. It asks before sending, buying or deleting, never types passwords, and stays out of banking apps. Stop it with the STOP button.</string>
 </resources>

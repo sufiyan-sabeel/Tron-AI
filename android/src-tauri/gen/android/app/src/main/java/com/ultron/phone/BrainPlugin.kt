@@ -96,7 +96,7 @@ class BrainPlugin(private val activity: Activity) : Plugin(activity) {
         val args = invoke.parseArgs(CloudArgs::class.java)
         val uri = Uri.parse(args.url)
         if (uri.scheme != "https" || uri.authority !in CLOUDS || uri.path?.endsWith("/chat/completions") != true)
-            return invoke.reject("Not an AI service Ultron knows")
+            return invoke.reject("Not an AI service TRON AI knows")
         work.execute {
             var c: HttpURLConnection? = null
             try {
@@ -231,7 +231,7 @@ class BrainPlugin(private val activity: Activity) : Plugin(activity) {
         clearParts()
         if (dir.usableSpace < SIZE + 500_000_000) return invoke.reject("Gemma needs 3 GB of free space. Clear some and try again.")
         val r = DownloadManager.Request(Uri.parse(MODEL_URL))
-            .setTitle("Gemma for Ultron")
+            .setTitle("Gemma for TRON AI")
             .setDestinationInExternalFilesDir(activity, null, "gemma.part")
             .setAllowedOverMetered(false) // 2.5 GB: not on mobile data
         prefs.edit().putLong(ID, downloads.enqueue(r)).remove(GPU_STRIKES).remove(FAILED).commit()

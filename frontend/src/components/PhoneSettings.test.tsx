@@ -17,7 +17,7 @@ const color = (label: string) => ({ label, c: '#f00' });
 const html = (page: SettingsPage, more: Partial<Props> = {}) =>
   renderToStaticMarkup(
     <PhoneSettings page={page} onPage={vi.fn()} settings={settings} update={vi.fn()} onReset={vi.fn()} onLook={vi.fn()}
-      accents={{ ultron: color('Ultron red'), neon: color('Neon'), arc: color('Arc'), crimson: color('Crimson'), gold: color('Gold'), emerald: color('Emerald'), violet: color('Violet') }}
+      accents={{ ultron: color('TRON AI red'), neon: color('Neon'), arc: color('Arc'), crimson: color('Crimson'), gold: color('Gold'), emerald: color('Emerald'), violet: color('Violet') }}
       pcVoices={[['bm_george', 'George'], ['bf_emma', 'Emma']]} phoneVoices={[]} link={loadLink()} linked={false} onLink={vi.fn()} onSave={vi.fn()}
       onScan={vi.fn()} onForget={vi.fn()} adhd={null} onAdhd={vi.fn()} supporter={null} onKey={vi.fn()} onSupport={vi.fn()}
       updates={quiet} {...more} />,
@@ -31,8 +31,8 @@ beforeEach(() => {
 it('lists every topic with its value now, About and help last', () => {
   const menu = html('menu');
   const names = [...menu.matchAll(/<b>(.*?)<\/b>/g)].map((m) => m[1]);
-  expect(names).toEqual(['AI and keys', 'Your PC', 'Voice and language', 'Conversation', 'Look and theme', 'Support Ultron', 'About and help']);
-  for (const now of ['Add a free key', 'Female, English (India)', 'Short replies, calls you sir', 'Neural orb, Ultron red', 'Version 1.0.6']) expect(menu).toContain(now);
+  expect(names).toEqual(['AI and keys', 'Your PC', 'Voice and language', 'Conversation', 'Look and theme', 'Support TRON AI', 'About and help']);
+  for (const now of ['Add a free key', 'Female, English (India)', 'Short replies, calls you sir', 'Neural orb, TRON AI red', 'Version 1.0.6']) expect(menu).toContain(now);
 });
 
 it('marks About and help when a new version is out', () => {
@@ -50,10 +50,10 @@ it('keeps every setting reachable', () => {
     ['pc', ['Your PC answers with'], linked],
     ['voice', ['Language you speak', 'Male', 'Female', 'Speaking speed', 'Say “Ultron” to start']],
     ['voice', ['Voice engine', 'Emma'], linked],
-    ['talk', ['Replies', 'Ultron calls you', 'Who made it']],
+    ['talk', ['Replies', 'TRON AI calls you', 'Who made it']],
     ['talk', ['ADHD mode'], linked],
     ['look', ['Neural orb', 'Web orb', 'Humanoid', 'aria-label="Violet"']],
-    ['support', ['Supporter key', 'Support Ultron']],
+    ['support', ['Supporter key', 'Support TRON AI']],
     ['about', ['Check for updates', 'What’s new', 'What you can say', 'Report a problem', 'Privacy', 'Source code', 'Credits', 'Reset settings']],
     ['notes', NOTES.map((n) => `Version ${n.version}`)],
   ];

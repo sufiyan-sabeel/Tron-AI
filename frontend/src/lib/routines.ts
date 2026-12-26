@@ -92,7 +92,7 @@ function define(text: string): { say: string; steps: string[] } | { bad: string 
 const list = (steps: string[]) => (steps.length < 2 ? steps.join() : `${steps.slice(0, -1).join(', ')} and ${steps[steps.length - 1]}`);
 const leaves = (step: string) => LEAVES.test(parseCommand(step)?.action ?? '');
 
-/** Makes, runs, lists and deletes routines. What Ultron says, or null when the sentence is something else. */
+/** Makes, runs, lists and deletes routines. What TRON AI says, or null when the sentence is something else. */
 export async function routineCommand(said: string, still = () => true): Promise<string | null> {
   const text = clean(said), items = load();
   const same = (phrase: string) => items.find((r) => key(r.say) === key(phrase));

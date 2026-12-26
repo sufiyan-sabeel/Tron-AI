@@ -61,7 +61,7 @@ class UpdatePlugin(private val activity: Activity) : Plugin(activity) {
     @Command
     fun get(invoke: Invoke) {
         val a = invoke.parseArgs(UpdateArgs::class.java)
-        if (!UpdateRules.allowed(a.url, a.sha256)) return invoke.reject("That isn't an Ultron update.")
+        if (!UpdateRules.allowed(a.url, a.sha256)) return invoke.reject("That isn't a TRON AI update.")
         work.execute {
             val part = File(activity.cacheDir, "update/Ultron.part")
             try {
@@ -109,7 +109,7 @@ class UpdatePlugin(private val activity: Activity) : Plugin(activity) {
             // Room for the download, our checked copy and the installed app.
             if (activity.cacheDir.usableSpace < mb * 3_000_000) throw PhoneFull()
             id = downloads.enqueue(
-                DownloadManager.Request(Uri.parse(url)).setTitle("Ultron update").setDestinationInExternalFilesDir(activity, null, "update.apk"),
+                DownloadManager.Request(Uri.parse(url)).setTitle("TRON AI update").setDestinationInExternalFilesDir(activity, null, "update.apk"),
             )
         }
         var last = -1L

@@ -1,5 +1,5 @@
 /**
- * "Is the owner talking?" for one utterance of the Ultron window.
+ * "Is the owner talking?" for one utterance of the TRON AI window.
  *
  * Two ways in, one server call: the browser ears keep raw mic audio in a ring
  * buffer, the local Whisper ears keep the recorded clip. Both POST raw 16-bit
@@ -7,7 +7,7 @@
  *
  * The server decides about short clips too: normally they pass (they can't be
  * judged), but while a send/post/PC action waits for a yes they don't (#81).
- * A broken check fails open: it must never make Ultron deaf.
+ * A broken check fails open: it must never make TRON AI deaf.
  */
 import { authHeaders } from './api';
 import { hub } from './phone';
@@ -62,7 +62,7 @@ export async function isOwnerBlob(blob: Blob): Promise<Verdict> {
 /** What the window shows for an utterance it didn't act on. */
 export function ignoredNote(said: string, v: Verdict): string {
   return v.short
-    ? `Didn't act on “${said}”: too short to tell it's you. Say a bit more, like “yes, please, Ultron” or “no, cancel that”, or type it.`
+    ? `Didn't act on “${said}”: too short to tell it's you. Say a bit more, like “yes, please, TRON AI” or “no, cancel that”, or type it.`
     : `Ignored “${said}” (not your voice).`;
 }
 

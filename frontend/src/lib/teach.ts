@@ -1,4 +1,4 @@
-/** Tasks you teach Ultron on the phone: you do it once, PilotService.kt does it again. No AI is involved. */
+/** Tasks you teach TRON AI on the phone: you do it once, PilotService.kt does it again. No AI is involved. */
 import { invoke } from '@tauri-apps/api/core';
 import { errorText } from './brain';
 
@@ -32,7 +32,7 @@ export function parseTask(said: string, known: string[]): Task | null {
   return name ? { do: 'replay', name } : null;
 }
 
-/** Does it; resolves to what Ultron says. */
+/** Does it; resolves to what TRON AI says. */
 export async function runTask(task: Task, known: Lesson[], signal: AbortSignal): Promise<string> {
   if (task.do === 'list')
     return known.length ? `You taught me: ${known.map((l) => l.name).join(', ')}.` : 'Nothing yet. Say “Let me teach you to…” and do it once, I’ll watch.';

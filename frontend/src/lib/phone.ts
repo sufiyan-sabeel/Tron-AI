@@ -1,5 +1,5 @@
 /**
- * The Android app's link to the desktop Ultron.
+ * The Android app's link to the desktop TRON AI.
  *
  * Synced: the PC answered at the saved Tailscale address with the pairing key,
  * so the phone uses the PC's brain, tools, voice and shared history.
@@ -82,7 +82,7 @@ export function saveLink(l: PhoneLink): void {
 let synced = false;
 export const isSynced = (): boolean => !onPhone() || synced;
 
-/** Prefix for Ultron API calls: '' on the PC, the PC's address on a synced phone. */
+/** Prefix for TRON AI API calls: '' on the PC, the PC's address on a synced phone. */
 export const hub = (): string => (onPhone() && synced ? loadLink().address : '');
 
 /** Is the PC reachable right now? Updates hub(). On sync, uploads queued chat. */
@@ -94,7 +94,7 @@ export async function checkLink(): Promise<boolean> {
   if (safeAddress && key && !standalone) {
     try {
       const r = await fetch(`${safeAddress}/v1/ultron/phone`, {
-        headers: { 'X-Ultron-Phone': key },
+        headers: { 'X-TRON AI-Phone': key },
         signal: AbortSignal.timeout(3000),
       });
       ok = r.ok;

@@ -7,7 +7,7 @@ const SAID = [
 ];
 
 describe('isPastEcho', () => {
-  it("ignores Ultron's own words coming back through the mic", () => {
+  it("ignores TRON AI's own words coming back through the mic", () => {
     expect(isPastEcho('self test passed all 20 checks good', SAID)).toBe(true);
     expect(isPastEcho('say show the report to see every check', SAID)).toBe(true);
     expect(isPastEcho('a restart button in the desktop app and the browser', SAID)).toBe(true);
@@ -47,7 +47,7 @@ describe('shouldBargeIn', () => {
     expect(shouldBargeIn('speaking', 'wait open chrome instead please', NOW, true)).toBe(true);
     expect(shouldBargeIn('speaking', 'started change restart button', NOW, true)).toBe(false);
   });
-  it('does nothing when barge-in is off or Ultron is not active', () => {
+  it('does nothing when barge-in is off or TRON AI is not active', () => {
     expect(shouldBargeIn('speaking', 'stop', NOW, false)).toBe(false);
     expect(shouldBargeIn('thinking', 'stop', NOW, false)).toBe(false);
     expect(shouldBargeIn('listening', 'stop', NOW, true)).toBe(false);

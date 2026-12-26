@@ -548,7 +548,7 @@ class PilotService : AccessibilityService() {
             // Android hides some private screens (passwords, payments) from apps like this one.
             if (screen.items.isEmpty() && screen.pkg != packageName) // read() already looked three times
                 // Nothing at all from the start: an app update can leave Android's switch on but dead.
-                return if (did.isEmpty() && screen.pkg.isEmpty()) "Android isn't showing me your screen. In its Accessibility settings, switch Ultron Pilot off and on again."
+                return if (did.isEmpty() && screen.pkg.isEmpty()) "Android isn't showing me your screen. In its Accessibility settings, switch TRON AI Pilot off and on again."
                 else "I can't see this screen, Android keeps it private. Please do this part yourself."
             show("Thinking", listOf("STOP"))
             val reply = ask(routes, "Request: $request\n\nDone so far:\n${did.takeLast(12).joinToString("\n").ifEmpty { "(nothing yet)" }}\n\nScreen now:\n${screen.text}")
@@ -616,7 +616,7 @@ class PilotService : AccessibilityService() {
             if (w.type != AccessibilityWindowInfo.TYPE_APPLICATION && !w.isActive) continue // status and navigation bars
             guard(pkg)
             if (front.isEmpty() || w.isActive) front = pkg
-            if (pkg == packageName) { out.append("(Ultron itself is in front: open the app you need)\n"); continue }
+            if (pkg == packageName) { out.append("(TRON AI itself is in front: open the app you need)\n"); continue }
             out.append("App: ${appName(pkg)}\n")
             walk(root, pkg, items, out, seen)
         }
@@ -955,7 +955,7 @@ class PilotService : AccessibilityService() {
         box.orientation = if (many) LinearLayout.VERTICAL else LinearLayout.HORIZONTAL
         val row = if (many) LinearLayout(this) else box
         box.addView(TextView(this).apply {
-            this.text = "Ultron: $text"
+            this.text = "TRON AI: $text"
             setTextColor(Color.WHITE)
             textSize = 14f
             maxLines = 4

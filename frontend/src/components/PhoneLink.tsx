@@ -61,19 +61,19 @@ export function PhoneLinkSettings(p: {
   };
   return (
     <>
-      <div className="ph-tabs pl-mode" role="group" aria-label="How Ultron runs">
+      <div className="ph-tabs pl-mode" role="group" aria-label="How TRON AI runs">
         <button aria-pressed={link.standalone} onClick={() => p.onSave({ ...link, standalone: true })}>Standalone</button>
         <button aria-pressed={!link.standalone} onClick={() => p.onSave({ ...link, standalone: false })}>Linked to my PC</button>
       </div>
       {link.standalone ? (
-        <p className="jv-hint">Ultron runs on this phone alone.</p>
+        <p className="jv-hint">TRON AI runs on this phone alone.</p>
       ) : (
         <>
           <p className="jv-hint" role="status">
             {p.linked
               ? `Linked to ${link.address.replace('https://', '')}. Same brain, tools and chat as your PC.`
               : paired
-                ? 'Your PC isn’t answering, so Ultron runs on this phone until it does.'
+                ? 'Your PC isn’t answering, so TRON AI runs on this phone until it does.'
                 : 'On your PC, open Ultron, then Settings, Phone, Pair my phone. Scan the code it shows.'}
           </p>
           <button className="jv-reset jv-go" onClick={p.onScan}>
@@ -98,7 +98,7 @@ export function PhoneLinkSettings(p: {
       <p className="jv-hint">
         {clouds.length
           ? `Without the PC: ${clouds.join(', ')}${hasPcKeys ? ' (keys copied from your PC)' : ''}.`
-          : 'Without the PC, Ultron needs a free AI key or Gemma on this phone.'}
+          : 'Without the PC, TRON AI needs a free AI key or Gemma on this phone.'}
       </p>
     </>
   );
@@ -158,7 +158,7 @@ export function PhoneScan({ onLink, onExit }: { onLink: (l: { address: string; k
           if (text) {
             const l = readLinkCode(text);
             if (l) return setFound(l);
-            setNote('That isn’t an Ultron code. On your PC: Settings, Phone, Pair my phone.');
+            setNote('That isn’t an TRON AI code. On your PC: Settings, Phone, Pair my phone.');
           }
           await new Promise((r) => setTimeout(r, 250));
         }
@@ -184,7 +184,7 @@ export function PhoneScan({ onLink, onExit }: { onLink: (l: { address: string; k
         <section className="pl-ask" role="alertdialog" aria-label="Link this phone?">
           <h3>Link to this PC?</h3>
           <p>{found.address.replace('https://', '')}</p>
-          <p>Ultron will use this PC’s brain and tools, share its chat, and copy its AI keys to this phone. Say yes only if it’s yours.</p>
+          <p>TRON AI will use this PC’s brain and tools, share its chat, and copy its AI keys to this phone. Say yes only if it’s yours.</p>
           <button className="jv-reset jv-go" onClick={() => onLink(found)}>Yes, link it</button>
           <button className="jv-reset" onClick={onExit}>No</button>
         </section>

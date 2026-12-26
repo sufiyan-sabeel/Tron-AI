@@ -1,7 +1,7 @@
 /**
  * Instant phone commands, understood here without an AI: they work at once, offline and with no key.
  * Each pattern must cover the whole sentence; anything longer goes to the AI or to Pilot.
- * Adapted from Vikas Kashyap's Ultron phone app (mobile/src/phone/commands.ts). CommandPlugin.kt does them.
+ * Adapted from Vikas Kashyap's TRON AI phone app (mobile/src/phone/commands.ts). CommandPlugin.kt does them.
  */
 import { invoke } from '@tauri-apps/api/core';
 
@@ -115,7 +115,7 @@ export function parseCommand(said: string, linked = false, now = new Date()): Co
   return null;
 }
 
-/** Does it. What Ultron says, or null when the phone can't (no such app): then the AI gets the sentence. */
+/** Does it. What TRON AI says, or null when the phone can't (no such app): then the AI gets the sentence. */
 export const runCommand = (c: Command): Promise<string | null> =>
   c.action === 'toofar' ? Promise.resolve('I can set reminders up to 24 hours ahead for now.') :
   invoke<{ said?: string }>('plugin:ultroncommand|run', c).then((r) => r.said || null, () => null);

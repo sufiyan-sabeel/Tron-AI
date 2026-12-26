@@ -1,3 +1,13 @@
+TRON AI
+Copyright 2026 Umaiz Sufiyan (https://github.com/sufiyan-sabeel/Tron-AI)
+
+TRON AI is a rebranded derivative of OpenUltron
+(https://github.com/codeWithNitish01/OpenUltron, Apache-2.0). The source code,
+features and architecture are OpenUltron's; TRON AI changes the product name,
+logo, launcher icons, window titles and visible interface text, and keeps the
+original copyright notices below. See docs/UPSTREAM.md for the upstream commit
+and docs/TRON_AI_REBRAND.md for the list of changes.
+
 Ultron (Open Ultron)
 Copyright 2026 Nitish (https://github.com/codeWithNitish01)
 
