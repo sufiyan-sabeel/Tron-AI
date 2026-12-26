@@ -11,6 +11,7 @@ import android.webkit.ValueCallback;
 import android.webkit.WebChromeClient;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
+import android.webkit.WebResourceRequest;
 import android.webkit.WebViewClient;
 import android.widget.FrameLayout;
 import android.widget.TextView;
@@ -37,7 +38,7 @@ import java.util.Locale;
 public class MainActivity extends Activity {
     private static final String START_URL = "file:///android_asset/www/index.html";
     private static final int FILE_CHOOSER_REQUEST = 1001;
-    private static final String APP_VERSION = "0.3.0";
+    private static final String APP_VERSION = "0.3.1";
 
     private static final int BG = Color.parseColor("#0B0D10");
     private static final int TEXT = Color.parseColor("#F4F5F6");
@@ -86,7 +87,26 @@ public class MainActivity extends Activity {
             settings.setMediaPlaybackRequiresUserGesture(false);
             settings.setMixedContentMode(WebSettings.MIXED_CONTENT_ALWAYS_ALLOW);
 
-            webView.setWebViewClient(new WebViewClient());
+            // Credentials live behind window.TronSecure (Android Keystore). Only the bundled app may use it:
+            // links to external sites open in the phone's browser instead of navigating this WebView.
+            webView.addJavascriptInterface(new TronSecure(this), "TronSecure");
+
+            webView.setWebViewClient(new WebViewClient() {
+                @Override
+                public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
+                    Uri uri = request.getUrl();
+                    String scheme = uri == null ? null : uri.getScheme();
+                    if ("file".equals(scheme)) {
+                        return false; // stay inside the bundled app
+                    }
+                    try {
+                        startActivity(new Intent(Intent.ACTION_VIEW, uri));
+                    } catch (Exception ignored) {
+                        // no browser installed: just block the navigation
+                    }
+                    return true;
+                }
+            });
             webView.setWebChromeClient(new WebChromeClient() {
                 @Override
                 public boolean onShowFileChooser(WebView view, ValueCallback<Uri[]> callback, FileChooserParams params) {

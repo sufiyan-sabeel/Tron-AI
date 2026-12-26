@@ -9,7 +9,8 @@
  */
 import catalog from './catalog.json';
 import { load, save, nextId, iso, seedLocalData, DEFAULT_SETTINGS, MEMORY_CATEGORIES } from './localStore';
-import { streamModel, discoverModels, testProvider, type ChatMsg, type ProviderConfig } from './localChat';
+import { streamModel, discoverModels, testProvider, setTimeouts, type ChatMsg, type ProviderConfig } from './localChat';
+import { secureGet, secureSet, secureRemove } from './localSecure';
 
 type Ctx = { params: string[]; query: URLSearchParams; body: any; signal?: AbortSignal };
 type Handler = (ctx: Ctx) => Promise<Response> | Response;
@@ -78,8 +79,32 @@ interface CustomModel {
   name: string;
 }
 
+/** Provider ids that have a stored API key. The keys themselves live in secure storage, not in localStorage. */
+function keyProviders(): string[] {
+  return load<string[]>('keyProviders', []);
+}
+function getKey(provider: string): string | null {
+  return secureGet(`ai.key.${provider}`);
+}
 function keys(): Record<string, string> {
-  return load<Record<string, string>>('keys', {});
+  const out: Record<string, string> = {};
+  for (const p of keyProviders()) {
+    const v = getKey(p);
+    if (v) out[p] = v;
+  }
+  return out;
+}
+function setKey(provider: string, value: string): void {
+  const list = keyProviders();
+  if (!list.includes(provider)) {
+    list.push(provider);
+    save('keyProviders', list);
+  }
+  secureSet(`ai.key.${provider}`, value);
+}
+function removeKey(provider: string): void {
+  save('keyProviders', keyProviders().filter((p) => p !== provider));
+  secureRemove(`ai.key.${provider}`);
 }
 function customProviders(): CustomProvider[] {
   return load<CustomProvider[]>('customProviders', []);
@@ -174,7 +199,7 @@ route('GET', '/api/about', () =>
     tagline: 'Intelligence, Unified.',
     productLine: 'Your Personal AI Operating System',
     creator: 'Umaiz Sufiyan',
-    version: '0.3.0',
+    version: '0.3.1',
     build: { node: 'Android standalone', platform: navigator.platform || 'android', startedAt: Math.round(performance.now() / 1000) },
     architecture: [
       'Standalone build: the full interface runs inside the app, no server required',
@@ -264,6 +289,19 @@ route('PUT', '/api/dashboard/layout', ({ body }) => {
   return json({ ok: true, panels: clean });
 });
 
+function storageBytes(): number {
+  try {
+    let bytes = 0;
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i) ?? '';
+      bytes += k.length + (localStorage.getItem(k) ?? '').length;
+    }
+    return bytes;
+  } catch {
+    return 0;
+  }
+}
+
 route('GET', '/api/dashboard', () => {
   const provs = providerViews();
   const conf = provs.filter((p) => p.configured);
@@ -306,7 +344,7 @@ route('GET', '/api/dashboard', () => {
     memory: mem,
     mcpConnections: { total: mcp.length, connected: mcp.filter((m) => m.status === 'connected').length, list: mcp.slice(0, 6).map((m) => ({ id: m.id, name: m.name, status: m.status, toolCount: (m.tools ?? []).length })) },
     pluginStatus: { installed: plugins.filter((p) => p.installed).length, enabled: plugins.filter((p) => p.enabled).length },
-    githubActivity: github?.token ? { connected: true, repos: (github.repos ?? []).slice(0, 5).map((r: any) => ({ fullName: r.fullName, pushedAt: r.pushedAt, openIssues: r.openIssues })) } : { connected: false, repos: [] },
+    githubActivity: github && secureGet('github.token') ? { connected: true, repos: (github.repos ?? []).slice(0, 5).map((r: any) => ({ fullName: r.fullName, pushedAt: r.pushedAt, openIssues: r.openIssues })) } : { connected: false, repos: [] },
     projectsOverview: {
       active: projects.filter((p) => p.status === 'active').length,
       archived: projects.filter((p) => p.status === 'archived').length,
@@ -320,7 +358,7 @@ route('GET', '/api/dashboard', () => {
     usageAnalytics: days,
     recentConversations: [...convs].sort((a, b) => String(b.updatedAt).localeCompare(String(a.updatedAt))).slice(0, 5).map((c) => ({ id: c.id, title: c.title, updatedAt: c.updatedAt, provider: c.provider, model: c.model })),
     recentExecutions: runs.slice(-5).reverse().map((r) => ({ id: r.id, agentId: r.agentId, provider: r.provider, model: r.model, status: r.status, startedAt: r.startedAt, latencyMs: r.latencyMs, tokensIn: r.tokensIn ?? 0, tokensOut: r.tokensOut ?? 0 })),
-    systemHealth: { status: 'ok', uptimeSeconds: Math.round(performance.now() / 1000), node: 'on-device', dbSizeBytes: new Blob([JSON.stringify(localStorage)]).size, memoryRssBytes: (performance as any).memory?.usedJSHeapSize ?? 0, time: iso() },
+    systemHealth: { status: 'ok', uptimeSeconds: Math.round(performance.now() / 1000), node: 'on-device', dbSizeBytes: storageBytes(), memoryRssBytes: (performance as any).memory?.usedJSHeapSize ?? 0, time: iso() },
   });
 });
 
@@ -371,7 +409,6 @@ route('GET', '/api/analytics', ({ query }) => {
 // ------------------------------------------------------------------ providers & models
 
 function providerViews() {
-  const k = keys();
   const custom = customProviders();
   const base = CATALOG_PROVIDERS.map((p) => ({ id: p.id, name: p.name, builtin: true }));
   for (const c of custom) base.push({ id: c.id, name: c.name, builtin: false } as any);
@@ -392,17 +429,13 @@ route('POST', '/api/providers/:id/key', ({ params, body }) => {
   const id = params[0];
   const apiKey = (body?.apiKey ?? '').trim();
   if (apiKey.length < 8) return bad('A valid API key is required');
-  const k = keys();
-  k[id] = apiKey;
-  save('keys', k);
+  setKey(id, apiKey);
   audit('provider.key.set', id);
   return json({ ok: true });
 });
 
 route('DELETE', '/api/providers/:id/key', ({ params }) => {
-  const k = keys();
-  delete k[params[0]];
-  save('keys', k);
+  removeKey(params[0]);
   audit('provider.key.remove', params[0]);
   return json({ ok: true });
 });
@@ -435,9 +468,7 @@ route('POST', '/api/providers/custom', ({ body }) => {
 route('DELETE', '/api/providers/custom/:id', ({ params }) => {
   save('customProviders', customProviders().filter((p) => p.id !== params[0]));
   save('customModels', customModels().filter((m) => m.provider !== params[0]));
-  const k = keys();
-  delete k[params[0]];
-  save('keys', k);
+  removeKey(params[0]);
   return json({ ok: true });
 });
 
@@ -689,7 +720,7 @@ async function runChatTurn(opts: {
       send({ type: 'text_delta', delta });
     }, signal);
     const cost = costFor(provider, model, res.input, res.output);
-    const meta = { provider, model, usage: { input: res.input, output: res.output, cost }, api: cfg.api, stopReason: 'stop', toolCalls: [], latencyMs: Date.now() - started };
+    const meta = { provider, model, usage: { input: res.input, output: res.output, cost }, api: cfg.api, stopReason: res.cancelled ? 'aborted' : 'stop', toolCalls: [], latencyMs: Date.now() - started };
     const list = messages;
     void list;
     const msgList = load<any[]>('messages', []);
@@ -1116,14 +1147,17 @@ route('POST', '/api/mcp', ({ body }) => {
   if (!body?.name?.trim() || !body?.url?.trim()) return bad('name and url are required');
   if (!/^https?:\/\//.test(body.url)) return bad('MCP server URL must start with http:// or https://');
   const list = load<any[]>('mcpServers', []);
-  const row = { id: nextId('mcpServers'), name: body.name.trim(), url: body.url.trim(), transport: 'http', authType: body.token ? 'bearer' : 'none', token: body.token ?? null, enabled: true, status: 'unknown', lastCheckedAt: null, lastError: null, tools: [], createdAt: iso() };
+  const id = nextId('mcpServers');
+  const row = { id, name: body.name.trim(), url: body.url.trim(), transport: 'http', authType: body.token ? 'bearer' : 'none', hasToken: Boolean(body.token), enabled: true, status: 'unknown', lastCheckedAt: null, lastError: null, tools: [], createdAt: iso() };
   list.push(row);
   save('mcpServers', list);
+  if (body.token) secureSet(`mcp.token.${id}`, String(body.token));
   return json({ id: row.id });
 });
 
 route('DELETE', '/api/mcp/:id', ({ params }) => {
   save('mcpServers', load<any[]>('mcpServers', []).filter((s) => s.id !== Number(params[0])));
+  secureRemove(`mcp.token.${params[0]}`);
   return json({ ok: true });
 });
 
@@ -1142,7 +1176,8 @@ route('PATCH', '/api/mcp/:id', ({ params, body }) => {
 
 async function mcpRpc(server: any, method: string, params: Record<string, unknown>, sessionId?: string): Promise<any> {
   const headers: Record<string, string> = { 'content-type': 'application/json', accept: 'application/json, text/event-stream' };
-  if (server.token) headers.authorization = `Bearer ${server.token}`;
+  const token = secureGet(`mcp.token.${server.id}`);
+  if (token) headers.authorization = `Bearer ${token}`;
   if (sessionId) headers['mcp-session-id'] = sessionId;
   const id = Math.floor(Math.random() * 1e9);
   const res = await fetch(server.url, { method: 'POST', headers, body: JSON.stringify({ jsonrpc: '2.0', id, method, params }) });
@@ -1224,10 +1259,11 @@ const CONNECTOR_DEFS = [
 
 route('GET', '/api/connectors', () => {
   const gh = load<any>('github', null);
+  const connected = Boolean(gh && secureGet('github.token'));
   return json(
     CONNECTOR_DEFS.map((c) => ({
       ...c,
-      status: c.app === 'github' && gh?.token ? 'connected' : 'disconnected',
+      status: c.app === 'github' && connected ? 'connected' : 'disconnected',
       account: c.app === 'github' ? gh?.login ?? null : null,
       connectedAt: c.app === 'github' ? gh?.connectedAt ?? null : null,
       scopesGranted: [],
@@ -1245,7 +1281,8 @@ route('POST', '/api/connectors/github/token', async ({ body }) => {
     const res = await fetch('https://api.github.com/user', { headers: { authorization: `Bearer ${token}`, accept: 'application/vnd.github+json' } });
     if (!res.ok) return bad(`GitHub rejected the token (HTTP ${res.status})`);
     const user = await res.json();
-    save('github', { token, login: user.login, connectedAt: iso(), repos: [] });
+    secureSet('github.token', token);
+    save('github', { login: user.login, connectedAt: iso(), repos: [] });
     return json({ ok: true, account: user.login });
   } catch (err: any) {
     return bad(err?.message ?? String(err));
@@ -1253,14 +1290,17 @@ route('POST', '/api/connectors/github/token', async ({ body }) => {
 });
 
 route('POST', '/api/connectors/:app/disconnect', ({ params }) => {
-  if (params[0] === 'github') save('github', null);
+  if (params[0] === 'github') {
+    save('github', null);
+    secureRemove('github.token');
+  }
   return json({ ok: true });
 });
 
 async function ghFetch(path: string): Promise<any> {
-  const gh = load<any>('github', null);
-  if (!gh?.token) throw new Error('GitHub is not connected. Connect it in Connectors.');
-  const res = await fetch(`https://api.github.com${path}`, { headers: { authorization: `Bearer ${gh.token}`, accept: 'application/vnd.github+json' } });
+  const token = secureGet('github.token');
+  if (!token) throw new Error('GitHub is not connected. Connect it in Connectors.');
+  const res = await fetch(`https://api.github.com${path}`, { headers: { authorization: `Bearer ${token}`, accept: 'application/vnd.github+json' } });
   if (!res.ok) {
     const body = await res.json().catch(() => ({}));
     throw new Error(body?.message ?? `GitHub API error (HTTP ${res.status})`);
@@ -1651,6 +1691,42 @@ route('POST', '/api/knowledge/documents/:id/reindex', ({ params }) => {
 
 route('POST', '/api/knowledge/search', ({ body }) => json({ hits: body?.query ? searchKnowledge(String(body.query), Number(body.limit) || 5) : [] }));
 
+// ------------------------------------------------------------------ backup & restore
+
+/** Collections included in a backup. API keys, the GitHub token and MCP tokens are never exported. */
+const BACKUP_KEYS = [
+  'conversations', 'messages', 'agents', 'memories', 'schedules', 'scheduleRuns', 'skills', 'plugins', 'projects',
+  'projectTasks', 'projectMilestones', 'projectFiles', 'projectAgents', 'projectConversations',
+  'knowledgeCollections', 'knowledgeDocuments', 'knowledgeChunks', 'notifications', 'usage', 'audit',
+  'dashboardLayout', 'customProviders', 'customModels', 'mcpServers', 'github', 'settings', 'defaultModel', 'keyProviders',
+];
+
+route('GET', '/api/backup', () => {
+  const data: Record<string, unknown> = {};
+  for (const key of BACKUP_KEYS) {
+    const value = load<unknown>(key, null);
+    if (value !== null) data[key] = value;
+  }
+  return json({ app: 'TRON AI', version: '0.3.1', exportedAt: iso(), note: 'API keys, GitHub token and MCP tokens are not included.', data });
+});
+
+route('POST', '/api/backup/restore', ({ body }) => {
+  const data = body?.data;
+  if (!data || typeof data !== 'object') return bad('A backup file with a "data" object is required');
+  const unknown = Object.keys(data).filter((k) => !BACKUP_KEYS.includes(k));
+  if (unknown.length) return bad(`Unknown backup sections: ${unknown.join(', ')}`);
+  let restored = 0;
+  for (const key of BACKUP_KEYS) {
+    if (key in data) {
+      save(key, (data as any)[key]);
+      restored++;
+    }
+  }
+  if (!load<boolean>('seeded', false)) save('seeded', true);
+  audit('backup.restore', undefined, { sections: restored });
+  return json({ ok: true, restored });
+});
+
 // ------------------------------------------------------------------ fetch interceptor
 
 let installed = false;
@@ -1660,23 +1736,26 @@ export function installLocalApi(): void {
   installed = true;
   seedLocalData();
   (window as any).__TRON_LOCAL__ = true;
+  // test hook: lets the automated tests shorten the provider timeouts
+  (window as any).__TRON_SET_TIMEOUTS__ = setTimeouts;
 
   const originalFetch = window.fetch.bind(window);
 
   window.fetch = async (input: RequestInfo | URL, init?: RequestInit): Promise<Response> => {
     const rawUrl = typeof input === 'string' ? input : input instanceof URL ? input.toString() : input.url;
     let path: string;
+    let query: URLSearchParams;
     try {
       const parsed = new URL(rawUrl, location.href);
       path = parsed.pathname;
+      query = new URLSearchParams(parsed.search);
     } catch {
       return originalFetch(input as any, init);
     }
     if (!path.startsWith('/api/')) return originalFetch(input as any, init);
 
     const method = (init?.method ?? (typeof input === 'object' && 'method' in input ? input.method : 'GET')).toUpperCase();
-    const query = new URLSearchParams(path.includes('?') ? path.split('?')[1] : '');
-    const cleanPath = path.split('?')[0];
+    const cleanPath = path;
 
     let body: any = undefined;
     if (typeof init?.body === 'string' && init.body) {

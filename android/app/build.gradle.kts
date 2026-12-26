@@ -10,8 +10,8 @@ android {
         applicationId = "ai.tron.app"
         minSdk = 24
         targetSdk = 34
-        versionCode = 4
-        versionName = "0.3.0"
+        versionCode = 5
+        versionName = "0.3.1"
 
         ndk {
             // The universal APK also carries x86_64 so emulators and x86 devices install it.

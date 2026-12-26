@@ -6,6 +6,7 @@ import { Badge, Card, Field, Modal, PageHeader, Spinner, useToast } from '../com
 
 export default function Connectors() {
   const [connectors, setConnectors] = useState<any[] | null>(null);
+  const local = typeof window !== 'undefined' && Boolean((window as any).__TRON_LOCAL__);
   const [params] = useSearchParams();
   const toast = useToast();
   const [ghToken, setGhToken] = useState('');
@@ -102,7 +103,13 @@ export default function Connectors() {
                 {c.account} · connected {timeAgo(c.connectedAt)}
               </div>
             )}
-            {c.status !== 'connected' && !c.oauthConfigured && (
+            {c.status !== 'connected' && local && c.app !== 'github' && (
+              <div className="muted text-[12px] mt-2">
+                {c.name} sign-in needs the TRON AI server version (OAuth redirect). On the phone you can connect GitHub with a personal
+                access token, or add any free MCP server under MCP Servers.
+              </div>
+            )}
+            {c.status !== 'connected' && !local && !c.oauthConfigured && (
               <div className="muted text-[12px] mt-2">
                 OAuth app credentials missing on the server. Set {c.envKeys?.join(' and ')} and register the redirect URI{' '}
                 <span className="mono">{window.location.origin}/api/connectors/{c.app}/oauth/callback</span>.
@@ -127,7 +134,7 @@ export default function Connectors() {
                 </>
               ) : (
                 <>
-                  <button className="btn btn-sm btn-primary" onClick={() => connect(c)} disabled={!c.oauthConfigured}>
+                  <button className="btn btn-sm btn-primary" onClick={() => connect(c)} disabled={!c.oauthConfigured || (local && c.app !== 'github')}>
                     <Link2 size={13} /> Connect with OAuth
                   </button>
                   {c.app === 'github' && (

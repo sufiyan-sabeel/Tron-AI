@@ -4,6 +4,12 @@
  * The standalone app has no server, so the WebView talks to the provider itself:
  * OpenAI-compatible chat completions (OpenAI, OpenRouter, DeepSeek, Groq, Mistral, Ollama, LM Studio,
  * custom endpoints, ...) and Anthropic's Messages API. Both are streamed with plain fetch.
+ *
+ * Robustness:
+ *  - a connect timeout (30 s) when the provider does not answer,
+ *  - an idle timeout (60 s) when a stream stops sending data,
+ *  - cancellation through an AbortSignal: partial text is returned, the caller decides what to keep,
+ *  - provider errors are turned into readable ProviderError messages.
  */
 
 export interface ChatMsg {
@@ -22,16 +28,52 @@ export interface CallResult {
   text: string;
   input: number;
   output: number;
+  /** True when the stream was cancelled through the AbortSignal. */
+  cancelled?: boolean;
 }
 
 export class ProviderError extends Error {}
+
+let CONNECT_TIMEOUT_MS = 30_000;
+let IDLE_TIMEOUT_MS = 60_000;
+
+/** Test hook: shorten the timeouts so the automated tests do not wait 30–60 seconds. */
+export function setTimeouts(opts: { connect?: number; idle?: number }): void {
+  if (typeof opts.connect === 'number') CONNECT_TIMEOUT_MS = opts.connect;
+  if (typeof opts.idle === 'number') IDLE_TIMEOUT_MS = opts.idle;
+}
 
 function trimSlash(url: string): string {
   return url.replace(/\/+$/, '');
 }
 
+/** fetch with a connect timeout that also honours the caller's AbortSignal. */
+async function timedFetch(url: string, init: RequestInit, signal?: AbortSignal, timeoutMs = CONNECT_TIMEOUT_MS): Promise<Response> {
+  const ctrl = new AbortController();
+  let timedOut = false;
+  const onAbort = () => ctrl.abort();
+  if (signal) {
+    if (signal.aborted) ctrl.abort();
+    else signal.addEventListener('abort', onAbort);
+  }
+  const timer = setTimeout(() => {
+    timedOut = true;
+    ctrl.abort();
+  }, timeoutMs);
+  try {
+    return await fetch(url, { ...init, signal: ctrl.signal });
+  } catch (err: any) {
+    if (timedOut) throw new ProviderError(`The provider did not respond within ${Math.round(timeoutMs / 1000)} s.`);
+    if (err?.name === 'AbortError') throw new ProviderError('Request cancelled');
+    throw new ProviderError(`Network error: ${err?.message ?? err}`);
+  } finally {
+    clearTimeout(timer);
+    signal?.removeEventListener('abort', onAbort);
+  }
+}
+
 /** Parse a text/event-stream response, calling onData for every `data:` payload. */
-async function readSse(res: Response, onData: (payload: string) => void, signal?: AbortSignal): Promise<void> {
+async function readSse(res: Response, onData: (payload: string) => void, signal?: AbortSignal, idleMs = IDLE_TIMEOUT_MS): Promise<{ cancelled: boolean }> {
   if (!res.body) throw new ProviderError('The provider returned no response body');
   const reader = res.body.getReader();
   const decoder = new TextDecoder();
@@ -40,11 +82,35 @@ async function readSse(res: Response, onData: (payload: string) => void, signal?
     while (true) {
       if (signal?.aborted) {
         await reader.cancel().catch(() => undefined);
-        break;
+        return { cancelled: true };
       }
-      const { done, value } = await reader.read();
-      if (done) break;
-      buffer += decoder.decode(value, { stream: true });
+      let timer: ReturnType<typeof setTimeout> | undefined;
+      let chunk: ReadableStreamReadResult<Uint8Array>;
+      const abortError = () => Object.assign(new Error('Aborted'), { name: 'AbortError' });
+      try {
+        chunk = await Promise.race([
+          reader.read(),
+          new Promise<never>((_, reject) => {
+            timer = setTimeout(() => reject(new ProviderError(`The provider stopped responding (no data for ${Math.round(idleMs / 1000)} s).`)), idleMs);
+          }),
+          new Promise<never>((_, reject) => {
+            if (!signal) return;
+            if (signal.aborted) reject(abortError());
+            else signal.addEventListener('abort', () => reject(abortError()), { once: true });
+          }),
+        ]);
+      } catch (err: any) {
+        if (err instanceof ProviderError) {
+          await reader.cancel().catch(() => undefined);
+          throw err;
+        }
+        if (err?.name === 'AbortError') return { cancelled: true };
+        throw new ProviderError(`Stream error: ${err?.message ?? err}`);
+      } finally {
+        if (timer) clearTimeout(timer);
+      }
+      if (chunk.done) break;
+      buffer += decoder.decode(chunk.value, { stream: true });
       const lines = buffer.split('\n');
       buffer = lines.pop() ?? '';
       for (const rawLine of lines) {
@@ -54,8 +120,13 @@ async function readSse(res: Response, onData: (payload: string) => void, signal?
         if (payload) onData(payload);
       }
     }
+    return { cancelled: false };
   } finally {
-    reader.releaseLock?.();
+    try {
+      reader.releaseLock?.();
+    } catch {
+      /* already released */
+    }
   }
 }
 
@@ -69,26 +140,32 @@ async function errorText(res: Response): Promise<string> {
   } catch {
     /* not json */
   }
+  if (res.status === 401) return 'The provider rejected the API key (401). Check the key in AI Providers.';
+  if (res.status === 404) return 'The provider does not know this model or endpoint (404).';
+  if (res.status === 429) return 'The provider is rate limiting this key (429). Wait a moment and try again.';
   return text.slice(0, 300) || `HTTP ${res.status}`;
 }
 
 /** OpenAI-compatible /chat/completions with streaming. */
 async function callOpenAiCompatible(cfg: ProviderConfig, modelId: string, messages: ChatMsg[], onDelta: (t: string) => void, signal?: AbortSignal): Promise<CallResult> {
-  const res = await fetch(`${trimSlash(cfg.baseUrl)}/chat/completions`, {
-    method: 'POST',
-    headers: {
-      'content-type': 'application/json',
-      ...(cfg.apiKey ? { authorization: `Bearer ${cfg.apiKey}` } : {}),
+  const res = await timedFetch(
+    `${trimSlash(cfg.baseUrl)}/chat/completions`,
+    {
+      method: 'POST',
+      headers: {
+        'content-type': 'application/json',
+        ...(cfg.apiKey ? { authorization: `Bearer ${cfg.apiKey}` } : {}),
+      },
+      body: JSON.stringify({ model: modelId, messages, stream: true }),
     },
-    body: JSON.stringify({ model: modelId, messages, stream: true }),
     signal,
-  });
+  );
   if (!res.ok) throw new ProviderError(await errorText(res));
 
   let text = '';
   let input = 0;
   let output = 0;
-  await readSse(
+  const { cancelled } = await readSse(
     res,
     (payload) => {
       if (payload === '[DONE]') return;
@@ -110,35 +187,35 @@ async function callOpenAiCompatible(cfg: ProviderConfig, modelId: string, messag
     },
     signal,
   );
-  if (!input && !output) {
-    // some endpoints only report usage in a final chunk without choices; approximate from text length
-    output = Math.ceil(text.length / 4);
-  }
-  return { text, input, output };
+  if (!input && !output) output = Math.ceil(text.length / 4);
+  return { text, input, output, cancelled };
 }
 
 /** Anthropic Messages API with streaming. */
 async function callAnthropic(cfg: ProviderConfig, modelId: string, messages: ChatMsg[], onDelta: (t: string) => void, signal?: AbortSignal): Promise<CallResult> {
   const system = messages.filter((m) => m.role === 'system').map((m) => m.content).join('\n\n');
   const turns = messages.filter((m) => m.role !== 'system').map((m) => ({ role: m.role, content: m.content }));
-  const res = await fetch(`${trimSlash(cfg.baseUrl)}/v1/messages`, {
-    method: 'POST',
-    headers: {
-      'content-type': 'application/json',
-      'x-api-key': cfg.apiKey,
-      'anthropic-version': '2023-06-01',
-      // required for direct browser/WebView calls to Anthropic
-      'anthropic-dangerous-direct-browser-access': 'true',
+  const res = await timedFetch(
+    `${trimSlash(cfg.baseUrl)}/v1/messages`,
+    {
+      method: 'POST',
+      headers: {
+        'content-type': 'application/json',
+        'x-api-key': cfg.apiKey,
+        'anthropic-version': '2023-06-01',
+        // required for direct browser/WebView calls to Anthropic
+        'anthropic-dangerous-direct-browser-access': 'true',
+      },
+      body: JSON.stringify({ model: modelId, max_tokens: 4096, system: system || undefined, messages: turns, stream: true }),
     },
-    body: JSON.stringify({ model: modelId, max_tokens: 4096, system: system || undefined, messages: turns, stream: true }),
     signal,
-  });
+  );
   if (!res.ok) throw new ProviderError(await errorText(res));
 
   let text = '';
   let input = 0;
   let output = 0;
-  await readSse(
+  const { cancelled } = await readSse(
     res,
     (payload) => {
       try {
@@ -159,7 +236,7 @@ async function callAnthropic(cfg: ProviderConfig, modelId: string, messages: Cha
     signal,
   );
   if (!input && !output) output = Math.ceil(text.length / 4);
-  return { text, input, output };
+  return { text, input, output, cancelled };
 }
 
 export function isOpenAiCompatible(api: string): boolean {
@@ -177,7 +254,7 @@ export async function streamModel(cfg: ProviderConfig, modelId: string, messages
 
 /** List model ids from an OpenAI-compatible endpoint (custom provider discovery / connection test). */
 export async function discoverModels(baseUrl: string, apiKey: string): Promise<string[]> {
-  const res = await fetch(`${trimSlash(baseUrl)}/models`, {
+  const res = await timedFetch(`${trimSlash(baseUrl)}/models`, {
     headers: apiKey ? { authorization: `Bearer ${apiKey}` } : {},
   });
   if (!res.ok) throw new ProviderError(await errorText(res));
@@ -189,7 +266,7 @@ export async function discoverModels(baseUrl: string, apiKey: string): Promise<s
 /** Cheap connection test: does the endpoint answer with a key? */
 export async function testProvider(baseUrl: string, apiKey: string): Promise<{ ok: boolean; error?: string }> {
   try {
-    const res = await fetch(`${trimSlash(baseUrl)}/models`, {
+    const res = await timedFetch(`${trimSlash(baseUrl)}/models`, {
       headers: apiKey ? { authorization: `Bearer ${apiKey}` } : {},
     });
     if (res.ok) return { ok: true };

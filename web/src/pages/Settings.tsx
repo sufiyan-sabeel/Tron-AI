@@ -15,6 +15,35 @@ export default function Settings() {
   const [pw, setPw] = useState({ current: '', next: '' });
   const [audit, setAudit] = useState<any[]>([]);
   const toast = useToast();
+  const local = typeof window !== 'undefined' && Boolean((window as any).__TRON_LOCAL__);
+
+  const exportBackup = async () => {
+    try {
+      const data = await get('/api/backup');
+      const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `tron-ai-backup-${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      toast('Backup exported (API keys are not included)', 'ok');
+    } catch (err: any) {
+      toast(err.message, 'error');
+    }
+  };
+
+  const importBackup = async (file: File | undefined) => {
+    if (!file) return;
+    try {
+      const parsed = JSON.parse(await file.text());
+      const res = await post('/api/backup/restore', parsed);
+      toast(`Restored ${res.restored} sections — reloading…`, 'ok');
+      setTimeout(() => location.reload(), 700);
+    } catch (err: any) {
+      toast(`Import failed: ${err.message}`, 'error');
+    }
+  };
 
   const load = async () => {
     setSettings(await get('/api/settings'));
@@ -144,6 +173,12 @@ export default function Settings() {
 
           <Card>
             <div className="card-title mb-2">Security notes</div>
+            {local && (
+              <p className="muted text-[13px] mb-2">
+                On this device, AI provider API keys, the GitHub token and MCP tokens are encrypted with AES-256-GCM using a key held in the
+                Android Keystore. They are never written to the app's web storage in plain text and are not included in backups.
+              </p>
+            )}
             <ul className="muted text-[13px]" style={{ paddingLeft: 18 }}>
               <li>API keys and OAuth tokens are encrypted at rest with AES-256-GCM and never returned by any API response.</li>
               <li>Sessions use an httpOnly, SameSite=Lax cookie; state-changing requests also require a custom header (CSRF protection).</li>
@@ -161,12 +196,36 @@ export default function Settings() {
             <a className="btn btn-sm" href="/api/memory/export" target="_blank" rel="noreferrer">Export memories (JSON)</a>
             <span className="muted text-[12.5px] self-center">Conversations can be exported per conversation from the chat page.</span>
           </div>
+          {local && (
+            <>
+              <div className="card-title mb-2">Backup &amp; restore</div>
+              <div className="flex gap-2 flex-wrap mb-2">
+                <button className="btn btn-sm" onClick={exportBackup}>Download full backup (JSON)</button>
+                <label className="btn btn-sm">
+                  Import backup…
+                  <input type="file" accept=".json,application/json" className="hidden" onChange={(e) => { importBackup(e.target.files?.[0]); e.currentTarget.value = ''; }} />
+                </label>
+              </div>
+              <p className="muted text-[12.5px] mb-4">
+                The backup contains conversations, agents, memory, projects, knowledge base, schedules, skills, plugins, settings and usage
+                history. API keys, the GitHub token and MCP tokens are never exported — re-enter them after a restore.
+              </p>
+            </>
+          )}
           <div className="card-title mb-2">Delete data</div>
-          <p className="muted text-[13px]">
-            Data lives in the server's data directory (<span className="mono">TRON_DATA_DIR</span>): <span className="mono">tron-ai.sqlite</span> holds
-            everything. Stop the server and delete that file to start fresh. Individual conversations, memories, projects and documents can be
-            deleted from their own pages.
-          </p>
+          {local ? (
+            <p className="muted text-[13px]">
+              Data lives on this device in the app's private storage. Clearing the app's storage (Android Settings → Apps → TRON AI → Storage
+              → Clear storage) or uninstalling removes everything. Individual conversations, memories, projects and documents can be deleted
+              from their own pages. API keys are kept in the Android Keystore, not in the app's web storage.
+            </p>
+          ) : (
+            <p className="muted text-[13px]">
+              Data lives in the server's data directory (<span className="mono">TRON_DATA_DIR</span>): <span className="mono">tron-ai.sqlite</span> holds
+              everything. Stop the server and delete that file to start fresh. Individual conversations, memories, projects and documents can be
+              deleted from their own pages.
+            </p>
+          )}
         </Card>
       )}
 

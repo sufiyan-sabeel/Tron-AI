@@ -1,8 +1,8 @@
 {
   "name": "tron-ai",
   "private": true,
-  "version": "0.3.0",
-  "description": "TRON AI — Your Personal AI Operating System",
+  "version": "0.3.1",
+  "description": "TRON AI \u2014 Your Personal AI Operating System",
   "license": "Apache-2.0",
   "workspaces": [
     "server",
@@ -14,8 +14,9 @@
     "build": "npm run build --workspace web && npm run build --workspace server",
     "start": "npm run start --workspace server",
     "typecheck": "npm run typecheck --workspace server && npm run typecheck --workspace web",
-    "test": "npm run test --workspace server",
-    "lint": "eslint ."
+    "test": "npm run test --workspace server && node --test tests/local/",
+    "lint": "eslint .",
+    "test:local": "node --test tests/local/"
   },
   "dependencies": {
     "better-sqlite3": "^11.10.0"
