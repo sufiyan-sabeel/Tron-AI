@@ -70,7 +70,9 @@ jobs:
 
       - name: tauri android init
         working-directory: android
-        run: ../frontend/node_modules/.bin/tauri android init
+        # Call the CLI's JS entry with node so the generated BuildTask.kt gets the right CLI path
+        # (invoking the .bin shim makes it write a bare "tauri" that node cannot resolve).
+        run: node ../frontend/node_modules/@tauri-apps/cli/tauri.js android init
 
       - name: Show what tauri android init generated
         run: |
@@ -87,7 +89,7 @@ jobs:
 
       - name: Build debug APK
         working-directory: android
-        run: ../frontend/node_modules/.bin/tauri android build --apk --debug --target aarch64
+        run: node ../frontend/node_modules/@tauri-apps/cli/tauri.js android build --apk --debug --target aarch64
 
       - name: List built APKs
         run: find android/src-tauri/gen/android/app/build/outputs -name "*.apk" -printf "%p  %s bytes\n" || true
