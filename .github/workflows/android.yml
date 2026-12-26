@@ -78,12 +78,14 @@ jobs:
       - name: Collect APKs
         run: |
           set -e
+          VERSION="$(grep -oP 'versionName\s*=\s*"\K[^"]+' android/app/build.gradle.kts | head -1)"
+          echo "TRON_VERSION=$VERSION" >> "$GITHUB_ENV"
           OUT=android/app/build/outputs/apk/release
           ls -la "$OUT"
           mkdir -p dist
-          cp "$OUT/app-arm64-v8a-release.apk"   dist/tron-ai-android-0.1.2-arm64-v8a.apk
-          cp "$OUT/app-armeabi-v7a-release.apk" dist/tron-ai-android-0.1.2-armeabi-v7a.apk
-          cp "$OUT/app-universal-release.apk"   dist/tron-ai-android-0.1.2-universal.apk
+          cp "$OUT/app-arm64-v8a-release.apk"   "dist/tron-ai-android-$VERSION-arm64-v8a.apk"
+          cp "$OUT/app-armeabi-v7a-release.apk" "dist/tron-ai-android-$VERSION-armeabi-v7a.apk"
+          cp "$OUT/app-universal-release.apk"   "dist/tron-ai-android-$VERSION-universal.apk"
           cd dist
           sha256sum *.apk > SHA256SUMS-android.txt
           cat SHA256SUMS-android.txt
@@ -95,7 +97,7 @@ jobs:
       - name: Upload APKs as workflow artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: tron-ai-android-0.1.2-apks
+          name: tron-ai-android-apks
           path: |
             dist/*.apk
             dist/SHA256SUMS-android.txt

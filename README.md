@@ -69,8 +69,9 @@ Release APKs are published on the [Releases](https://github.com/sufiyan-sabeel/T
 | `tron-ai-android-<version>-armeabi-v7a.apk` | 32-bit ARM phones |
 | `tron-ai-android-<version>-universal.apk` | both |
 
-The app connects to your self-hosted server: enter its address (e.g. `http://192.168.1.10:8787`) on first launch.
-See [android/README.md](android/README.md) for install steps, signing and how the APKs are built.
+The app has a native home screen (server status + a launcher for every TRON AI screen), a web screen that shows the
+real TRON AI interface from your server, and a setup dialog that checks `/api/health` before connecting.
+See [android/README.md](android/README.md) for install steps, crash fixes, signing and how the APKs are built.
 
 ## Brand assets
 

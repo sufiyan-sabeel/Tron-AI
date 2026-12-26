@@ -2,9 +2,15 @@
 
 A thin native Android client for your **self-hosted** TRON AI server.
 
-The app is a WebView shell: it asks for the address of your TRON AI server (for example `http://192.168.1.10:8787`),
-checks `<url>/api/health`, remembers the address and then loads the full TRON AI interface — the same React app you
-get in a desktop browser, with file upload for the knowledge base and chat attachments.
+The app has three parts:
+
+- **Home screen** — TRON AI branding, your server's address and live connection status, and a launcher for every
+  TRON AI screen: Dashboard, New chat, Conversations, Projects, Agents, Memory, Schedule, Skills, Knowledge Base,
+  AI Providers, Models, Plugins, MCP Servers, Connectors, GitHub, Notifications, Usage & Analytics, Settings,
+  About TRON AI.
+- **Web screen** — the real TRON AI interface served by your server (same React app as the desktop browser), with a
+  native top bar: back, screen title, reload, home.
+- **Setup** — asks for the server address, checks `<url>/api/health` before connecting.
 
 ## Install
 
@@ -23,9 +29,21 @@ Android 7.0 (API 24) or newer. Allow "install unknown apps" for your browser or 
 1. Start your TRON AI server (see the main README): `npm start` in the repository, listening on port 8787.
 2. The phone must be able to reach it: same Wi-Fi, or a tunnel / reverse proxy with a public HTTPS address.
 3. Open the app, type the server address, tap **Connect**.
-4. Sign in with your TRON AI admin password.
+4. You land on the TRON AI home screen. Pick any screen — it opens in the web view.
+5. Sign in with your TRON AI admin password.
 
-Tap the bar at the top at any time to change the server address. The bar also shows which ABI this APK was built for.
+**Change server** on the home screen updates the address at any time. The home screen footer shows the app version and
+the ABI this APK was built for.
+
+## Crash fixes in 0.2.0
+
+- The optional native helper (`libtronabi.so`) is now loaded defensively. Installing the arm64 APK on a 32-bit phone,
+  or the app on an x86 emulator, used to crash at launch (`UnsatisfiedLinkError`); now the app falls back to the
+  device's reported ABI and keeps working.
+- The universal APK now also carries `x86_64` so it installs on emulators and x86 devices.
+- If a device has no usable Android WebView, the app shows an explanation instead of crashing.
+- A device without a configured server shows the home screen with a "not reachable" status instead of an empty view.
+- Unexpected exceptions are written to `crash.log` in the app's private storage before the process exits.
 
 ## Notes
 
@@ -66,4 +84,4 @@ The same build runs in GitHub Actions on every `v*` tag and on manual dispatch:
 
 The client has almost no native code, so `app/src/main/cpp/tronabi.c` provides a one-function native library
 (`tron_abi()`) compiled once per ABI. That makes the arm64-v8a and armeabi-v7a APKs genuinely different builds, and
-the universal APK contains both. The app shows the ABI it is running on in the connect dialog.
+the universal APK contains both. The app shows the ABI it is running on in the connect dialog and on the home screen footer.

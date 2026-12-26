@@ -84,3 +84,14 @@ Status legend: ✅ done and exercised · ◐ partial (works, with the stated lim
 | Launcher icons generated from the TRON AI artwork (mdpi–xxxhdpi, round) | ✅ |
 | GitHub Actions workflow `.github/workflows/android.yml` — builds arm64-v8a, armeabi-v7a and universal release APKs, uploads artifacts, attaches to the release | ✅ |
 | Release `v0.1.2` with the three APKs | ✅ |
+
+## Update 0.2.0 — Android home screen and crash fixes
+
+| Item | Status |
+|---|---|
+| Native home screen: TRON AI branding, server address, live `/api/health` status, launcher for all 19 TRON AI screens | ✅ |
+| Native web-screen top bar: back, screen title, reload, home | ✅ |
+| Crash fix: optional native library loaded defensively (wrong-ABI install no longer crashes at launch) | ✅ |
+| Crash fix: universal APK now carries x86_64; missing WebView shows a message instead of crashing | ✅ |
+| Crash logging to `crash.log` in app storage | ✅ |
+| GitHub Actions builds arm64-v8a, armeabi-v7a and universal release APKs and attaches them to the release | ✅ |
