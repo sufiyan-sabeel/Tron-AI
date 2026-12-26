@@ -74,8 +74,16 @@ jobs:
 
       - name: Show what tauri android init generated
         run: |
-          ls -la android/src-tauri/gen/android/
-          ls -la android/src-tauri/gen/android/app/ | head -20
+          echo "--- git status after init ---"
+          git status --porcelain | head -40
+          echo "--- generated gradle files ---"
+          ls -la android/src-tauri/gen/android/ android/src-tauri/gen/android/app/ | head -40
+          echo "--- tauri.build.gradle.kts ---"
+          cat android/src-tauri/gen/android/app/tauri.build.gradle.kts 2>/dev/null | head -40
+          echo "--- tauri.settings.gradle ---"
+          cat android/src-tauri/gen/android/tauri.settings.gradle 2>/dev/null | head -20
+          echo "--- BuildTask args ---"
+          grep -rn "val args" android/src-tauri/gen/android/buildSrc/ | head -5
 
       - name: Build debug APK
         working-directory: android
