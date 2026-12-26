@@ -52,7 +52,9 @@ android {
         abi {
             isEnable = true
             reset()
-            include("arm64-v8a", "armeabi-v7a")
+            // The split list also decides which ABIs go into the universal APK, so x86_64 is listed
+            // here: the universal APK then carries arm64-v8a + armeabi-v7a + x86_64 (emulators).
+            include("arm64-v8a", "armeabi-v7a", "x86_64")
             isUniversalApk = true
         }
     }
