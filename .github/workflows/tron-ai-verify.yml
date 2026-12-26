@@ -16,6 +16,30 @@ permissions:
   contents: read
 
 jobs:
+
+  python:
+    name: Python test suite (with the Rust extension)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+      - name: Install uv
+        uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+      - name: Install dependencies
+        run: uv sync --extra dev --extra framework-comparison --extra server --extra inference-cloud
+      - name: Build the Rust extension (maturin develop)
+        run: uv run maturin develop --manifest-path rust/crates/ultron-python/Cargo.toml
+      - name: pytest
+        env:
+          COVERAGE_CORE: sysmon
+        run: |
+          uv run pytest tests/ -n auto -q --tb=short -m "not live and not cloud and not hub" --no-cov
   rust:
     name: Rust workspace tests
     runs-on: ubuntu-latest
