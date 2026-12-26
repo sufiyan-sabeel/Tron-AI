@@ -49,7 +49,7 @@ jobs:
           echo "--- available platforms / build-tools / ndk ---"
           "$SDKM" --list | grep -E "platforms;android-[0-9]+|build-tools;[0-9]+\.[0-9]+\.[0-9]+|ndk;[0-9]+\.[0-9]+\.[0-9]+" | sort -u | tail -20
           # the project asks for compileSdk 37; install it when the SDK repository has it, otherwise the newest one
-          for pkg in "platforms;android-37" "platforms;android-36" "platforms;android-35" "build-tools;37.0.0" "build-tools;36.0.0" "build-tools;35.0.0" "ndk;27.0.12077973" "cmake;3.22.1"; do
+          for pkg in "platforms;android-37.0" "platforms;android-37" "platforms;android-36" "platforms;android-35" "build-tools;37.0.0" "build-tools;36.0.0" "build-tools;35.0.0" "ndk;27.0.12077973" "cmake;3.22.1"; do
             "$SDKM" --install "$pkg" > /dev/null 2>&1 && echo "installed $pkg" || echo "not available: $pkg"
           done
           echo "ANDROID_NDK_HOME=$SDK/ndk/27.0.12077973" >> "$GITHUB_ENV"
@@ -76,7 +76,9 @@ jobs:
           printf 'tauri.android.versionCode=1\ntauri.android.versionName=1.0.1\n' > app/tauri.properties
       - name: Kotlin unit tests (arm64 debug flavour)
         working-directory: android/src-tauri/gen/android
-        run: ./gradlew :app:testArm64DebugUnitTest --no-daemon --stacktrace -PabiList=arm64-v8a -ParchList=arm64 -PtargetList=aarch64
+        run: |
+          chmod +x gradlew
+          ./gradlew :app:testArm64DebugUnitTest --no-daemon --stacktrace -PabiList=arm64-v8a -ParchList=arm64 -PtargetList=aarch64
       - name: Upload test reports
         if: always()
         uses: actions/upload-artifact@v4
