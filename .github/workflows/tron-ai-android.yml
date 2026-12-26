@@ -54,7 +54,8 @@ jobs:
       - name: Rust toolchain with Android targets
         uses: dtolnay/rust-toolchain@stable
         with:
-          toolchain: "1.89"
+          # android/src-tauri resolves tauri 2.13.x, which needs rustc >= 1.92 (the rust/ workspace itself pins 1.89)
+          toolchain: "stable"
           targets: aarch64-linux-android,armv7-linux-androideabi,x86_64-linux-android,i686-linux-android
 
       - uses: actions/setup-node@v4
