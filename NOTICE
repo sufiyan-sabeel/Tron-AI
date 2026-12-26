@@ -1,0 +1,42 @@
+TRON AI — Your Personal AI Operating System
+Created by Umaiz Sufiyan.
+
+This product is built on the following open-source projects. Their licences and
+attribution are retained here.
+
+------------------------------------------------------------------------------
+Pi — @earendil-works/pi-ai, @earendil-works/pi-agent-core
+https://github.com/earendil-works/pi
+Licence: MIT
+Used for: the unified model API, the built-in provider and model catalog
+(provider ids, model ids, context windows, pricing and capability data shown in
+the UI), and the agent runtime (agent loop, streaming events, tool execution).
+Copyright (c) the Pi authors.
+
+------------------------------------------------------------------------------
+OpenUltron
+https://github.com/codeWithNitish01/OpenUltron
+Licence: Apache-2.0
+Copyright 2026 Nitish (https://github.com/codeWithNitish01)
+Used for: the assistant architecture that TRON AI is based on (assistant
+orchestration, provider/engine abstraction, connectors, memory, MCP and
+scheduler concepts). OpenUltron is itself a derivative work of OpenJarvis
+(Stanford University, Apache-2.0); its NOTICE and licence are retained upstream.
+TRON AI is an independent project and is not affiliated with or endorsed by the
+OpenUltron, OpenJarvis or Stanford University authors.
+
+------------------------------------------------------------------------------
+Antiagy
+https://github.com/sufiyan-sabeel/Antiagy
+Licence: GNU GPL v3.0 (independent rebranded build of AntiGem)
+Used for: provider preset knowledge (OpenRouter, Moonshot/Kimi, DeepSeek, Z.ai,
+Ollama, LM Studio and other Anthropic- and OpenAI-compatible endpoints) and the
+connection-screen patterns adapted for TRON AI. No Antiagy source files are
+copied into this repository; the presets were re-implemented against the public
+provider endpoints they describe.
+
+------------------------------------------------------------------------------
+Other dependencies (see package.json in server/ and web/):
+Fastify (MIT), React (MIT), Vite (MIT), Tailwind CSS (MIT), lucide-react
+(ISC), react-markdown (MIT), remark-gfm (MIT), sql.js (MIT), cron-parser (MIT),
+dotenv (BSD-2-Clause).
