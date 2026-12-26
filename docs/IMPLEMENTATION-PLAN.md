@@ -74,3 +74,13 @@ Status legend: ✅ done and exercised · ◐ partial (works, with the stated lim
 | Project Dashboard screen | ✅ tab in project detail: progress ring, status and priority bars, overdue count, upcoming deadlines |
 | ESLint (flat config, typescript-eslint) | ✅ `npm run lint` clean |
 | Push to `sufiyan-sabeel/Tron-AI` on `main` | ✅ see commit hash in the delivery report |
+
+## Update 0.1.2 — Android client and APK release
+
+| Item | Status |
+|---|---|
+| Android client (`android/`) — WebView shell with server URL setup, /api/health check, file upload, ABI display | ✅ |
+| Native ABI stub (`tronabi.c`) so the per-ABI splits are real | ✅ |
+| Launcher icons generated from the TRON AI artwork (mdpi–xxxhdpi, round) | ✅ |
+| GitHub Actions workflow `.github/workflows/android.yml` — builds arm64-v8a, armeabi-v7a and universal release APKs, uploads artifacts, attaches to the release | ✅ |
+| Release `v0.1.2` with the three APKs | ✅ |

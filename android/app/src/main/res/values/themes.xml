@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="AppTheme" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/tron_bg</item>
+        <item name="android:statusBarColor">@color/tron_surface</item>
+        <item name="android:navigationBarColor">@color/tron_bg</item>
+        <item name="android:colorAccent">@color/tron_accent</item>
+        <item name="android:textColorPrimary">@color/tron_text</item>
+        <item name="android:textColorSecondary">@color/tron_muted</item>
+    </style>
+</resources>

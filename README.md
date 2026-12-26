@@ -11,6 +11,7 @@ on desktop and Android browsers.
 tron-ai/
   server/   Fastify API + agent runtime + scheduler + knowledge base (TypeScript, SQLite via sql.js)
   web/      React 19 + Vite + Tailwind v4 single-page client
+  android/  Android client (WebView shell for your server) + APK build workflow
   docs/     Architecture, repository audit, implementation plan, known limitations
 ```
 
@@ -57,6 +58,19 @@ Redirect URI to register with each provider: `${TRON_PUBLIC_URL}/api/connectors/
 (app is `github`, `google-drive`, `gmail`, `google-calendar` or `discord`).
 
 ## What is in the product
+
+## Android app
+
+Release APKs are published on the [Releases](https://github.com/sufiyan-sabeel/Tron-AI/releases) page:
+
+| APK | CPU |
+|---|---|
+| `tron-ai-android-<version>-arm64-v8a.apk` | 64-bit ARM phones |
+| `tron-ai-android-<version>-armeabi-v7a.apk` | 32-bit ARM phones |
+| `tron-ai-android-<version>-universal.apk` | both |
+
+The app connects to your self-hosted server: enter its address (e.g. `http://192.168.1.10:8787`) on first launch.
+See [android/README.md](android/README.md) for install steps, signing and how the APKs are built.
 
 ## Brand assets
 

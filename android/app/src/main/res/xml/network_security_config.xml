@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  TRON AI is self-hosted, so the server is usually a plain-http address on the user's own LAN
+  (for example http://192.168.1.10:8787). Cleartext is allowed for that; HTTPS servers work unchanged.
+-->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="true">
+        <trust-anchors>
+            <certificates src="system" />
+        </trust-anchors>
+    </base-config>
+</network-security-config>

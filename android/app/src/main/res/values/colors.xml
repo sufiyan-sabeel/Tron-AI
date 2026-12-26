@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="tron_bg">#0B0D10</color>
+    <color name="tron_surface">#101317</color>
+    <color name="tron_text">#F4F5F6</color>
+    <color name="tron_muted">#929AA5</color>
+    <color name="tron_accent">#D94B4B</color>
+    <color name="tron_champagne">#E2CFAE</color>
+</resources>
