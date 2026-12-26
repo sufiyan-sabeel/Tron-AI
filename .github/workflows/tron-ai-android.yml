@@ -74,6 +74,9 @@ jobs:
         # (invoking the .bin shim makes it write a bare "tauri" that node cannot resolve).
         run: node ../frontend/node_modules/@tauri-apps/cli/tauri.js android init
 
+      - name: Restore the upstream BuildTask.kt (init rewrites the CLI path to a bare "tauri")
+        run: git checkout -- android/src-tauri/gen/android/buildSrc/src/main/java/com/ultron/phone/kotlin/BuildTask.kt
+
       - name: Show what tauri android init generated
         run: |
           echo "--- git status after init ---"
