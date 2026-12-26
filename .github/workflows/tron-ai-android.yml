@@ -65,8 +65,10 @@ jobs:
         working-directory: android
         run: node ../frontend/node_modules/@tauri-apps/cli/tauri.js android init
 
-      - name: Restore the upstream BuildTask.kt (init rewrites the CLI path to a bare "tauri")
-        run: git checkout -- android/src-tauri/gen/android/buildSrc/src/main/java/com/ultron/phone/kotlin/BuildTask.kt
+      - name: Restore the tracked buildSrc (init rewrites BuildTask.kt's CLI path to a bare "tauri")
+        run: |
+          git checkout -- android/src-tauri/gen/android/buildSrc
+          git clean -fd android/src-tauri/gen/android/buildSrc
 
       - name: Build debug APKs for all three ABIs (split per ABI)
         working-directory: android
